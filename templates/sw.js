@@ -1,5 +1,5 @@
 /* Service worker de Xamsa Media (PWA installable + hors-ligne). Servi sur /sw.js. */
-var CACHE = 'xamsa-v35';
+var CACHE = 'xamsa-v36';
 var ESSENTIELS = [
   '/hors-ligne/',
   '/static/img/logo.png',
