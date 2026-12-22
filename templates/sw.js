@@ -1,5 +1,5 @@
 /* Service worker de Xamsa Media (PWA installable + hors-ligne). Servi sur /sw.js. */
-var CACHE = 'xamsa-v34';
+var CACHE = 'xamsa-v35';
 var ESSENTIELS = [
   '/hors-ligne/',
   '/static/img/logo.png',
@@ -44,15 +44,35 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  // Pages : reseau d'abord (contenu frais), sinon cache, sinon page hors-ligne.
+  // Pages : STALE-WHILE-REVALIDATE.
+  // On renvoie le cache IMMEDIATEMENT (affichage <50 ms) tout en declenchant
+  // un fetch en arriere-plan qui met a jour le cache pour la prochaine visite.
+  // -> impression de site instantane meme avec un backend lent (Render gratuit).
+  // Pas de cache pour les URLs personnalisees (profil, publier, commentaires, admin).
   if (req.mode === 'navigate') {
+    var p = url.pathname;
+    var prive = p.indexOf('/compte') === 0 || p.indexOf('/publier') === 0
+             || p.indexOf('/favoris') === 0 || p.indexOf('/notifications') === 0
+             || p.indexOf('/connexion') === 0 || p.indexOf('/inscription') === 0;
+    if (prive) {
+      // Reseau d'abord pour les pages privees (jamais de contenu perime partage).
+      e.respondWith(
+        fetch(req).catch(function () {
+          return caches.match(req).then(function (hit) { return hit || caches.match('/hors-ligne/'); });
+        })
+      );
+      return;
+    }
     e.respondWith(
-      fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); });
-        return res;
-      }).catch(function () {
-        return caches.match(req).then(function (hit) { return hit || caches.match('/hors-ligne/'); });
+      caches.open(CACHE).then(function (c) {
+        return c.match(req).then(function (hit) {
+          var reseau = fetch(req).then(function (res) {
+            if (res && res.status === 200) c.put(req, res.clone());
+            return res;
+          }).catch(function () { return hit || caches.match('/hors-ligne/'); });
+          // Si on a une version cachee, on la sert tout de suite; sinon on attend le reseau.
+          return hit || reseau;
+        });
       })
     );
   }

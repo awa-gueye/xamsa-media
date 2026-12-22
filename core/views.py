@@ -79,7 +79,7 @@ def _mur_items(limite=16):
     xamsa.sort(key=lambda d: d['date'], reverse=True)
     externes.sort(key=lambda d: d['date'], reverse=True)
     resultat = (xamsa + externes)[:limite]
-    cache.set(cle, resultat, 60)
+    cache.set(cle, resultat, 300)
     return resultat
 
 
@@ -147,13 +147,19 @@ def _accueil_bundle():
         'brief': Brief.objects.first(),
         'sec_actu_img': sec_actu_img, 'sec_aca_img': sec_aca_img, 'sec_com_img': sec_com_img,
     }
-    cache.set('accueil_bundle_v2', data, 60)
+    cache.set('accueil_bundle_v2', data, 300)
     return data
 
 
 def home(request):
     _rafraichir_brief_si_perime()
-    return render(request, 'home.html', _accueil_bundle())
+    resp = render(request, 'home.html', _accueil_bundle())
+    # Cache navigateur court pour les anonymes : visite repetee = instantanee,
+    # sans sacrifier la fraicheur (60 s). Les connectes ne sont pas caches
+    # (contenu personnalise : notifications, favoris, etc.).
+    if not request.user.is_authenticated:
+        resp['Cache-Control'] = 'public, max-age=60, stale-while-revalidate=120'
+    return resp
 
 
 # ---------- RUBRIQUES ----------

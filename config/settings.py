@@ -45,6 +45,9 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # Compression gzip : divise par ~4 la taille HTML/JSON/CSS (gros gain réseau,
+    # surtout en 3G/4G sénégalais). AVANT WhiteNoise pour compresser les statics aussi.
+    'django.middleware.gzip.GZipMiddleware',
     # WhiteNoise sert les fichiers statiques directement (pas besoin de CDN).
     'whitenoise.middleware.WhiteNoiseMiddleware',
     # Sécurité applicative : limitation de débit + en-têtes (après WhiteNoise

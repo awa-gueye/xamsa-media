@@ -49,6 +49,23 @@
       var a = e.target.closest && e.target.closest('a');
       if(eligible(a)) prefetch(a.href);
     }, {capture:true, passive:true});
+    // Precharge aussi au moment ou un lien devient visible a l'ecran (viewport).
+    // Sur mobile (pas de survol), les cartes d'articles visibles sont preloadees
+    // en arriere-plan -> clic quasi instantane.
+    if('IntersectionObserver' in window){
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if(en.isIntersecting && eligible(en.target)){
+            // petit delai pour prioriser le rendu initial
+            setTimeout(function(){ prefetch(en.target.href); }, 350);
+            io.unobserve(en.target);
+          }
+        });
+      }, {rootMargin:'400px'});
+      // On n'observe que les liens de contenu principal (cartes, titres), pas la nav
+      var toObserve = document.querySelectorAll('a.acard, a.rev, a.rubcard, a.curcard, a.trend, a.search-title, .search-item a.search-title');
+      toObserve.forEach(function(a){ io.observe(a); });
+    }
   })();
   </script>
 </head>
