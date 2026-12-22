@@ -264,29 +264,42 @@ def communaute(request, type_slug=None):
                    extra={'contributions': contributions})
 
 
-# ---------- RECHERCHE ----------
+# ---------- RECHERCHE (moteur type Google : resultats classes par pertinence) ----------
 def recherche(request):
     q = (request.GET.get('q') or '').strip()
     articles = revue = autres = []
-    reponse_ia = None
+    total = 0
     if q:
-        # Reponse redigee facon moteur de reponse, cadree sur le journalisme.
-        from assistant.engine import repondre as _repondre_ia
-        try:
-            reponse_ia = _repondre_ia(q)
-        except Exception:  # la recherche classique reste disponible en cas d'echec.
-            reponse_ia = None
-        articles = Article.objects.filter(
-            Q(titre__icontains=q) | Q(chapo__icontains=q) | Q(corps__icontains=q), publie=True)[:9]
-        revue = RevueItem.objects.filter(
-            Q(titre__icontains=q) | Q(resume__icontains=q)).select_related('source')[:9]
+        from django.db.models import Case, When, IntegerField, Value
+        # Classement par pertinence : titre > chapo > corps. Un match dans le titre
+        # vaut 3 points, dans le chapo 2, dans le corps 1. On trie par score decroissant.
+        articles = (Article.objects.filter(
+                Q(titre__icontains=q) | Q(chapo__icontains=q) | Q(corps__icontains=q),
+                publie=True)
+            .annotate(score=(
+                Case(When(titre__icontains=q, then=Value(3)), default=Value(0), output_field=IntegerField())
+                + Case(When(chapo__icontains=q, then=Value(2)), default=Value(0), output_field=IntegerField())
+                + Case(When(corps__icontains=q, then=Value(1)), default=Value(0), output_field=IntegerField())
+            ))
+            .order_by('-score', '-date_publication')[:20])
+        revue = (RevueItem.objects.filter(
+                Q(titre__icontains=q) | Q(resume__icontains=q))
+            .select_related('source')
+            .annotate(score=(
+                Case(When(titre__icontains=q, then=Value(2)), default=Value(0), output_field=IntegerField())
+                + Case(When(resume__icontains=q, then=Value(1)), default=Value(0), output_field=IntegerField())
+            ))
+            .order_by('-score', '-date_publication')[:20])
         autres = []
         for model, espace in ((Ressource, 'Académie'), (ItemCommunaute, 'Communauté'),
                               (MediaSenegal, 'Médias du Sénégal')):
-            for o in model.objects.filter(Q(titre__icontains=q) | Q(description__icontains=q), publie=True)[:4]:
-                autres.append({'titre': o.titre, 'espace': espace, 'desc': o.description, 'lien': o.lien})
-    return render(request, 'recherche.html', {'q': q, 'articles': articles, 'revue': revue,
-                                               'autres': autres, 'reponse_ia': reponse_ia})
+            for o in model.objects.filter(
+                    Q(titre__icontains=q) | Q(description__icontains=q), publie=True)[:6]:
+                autres.append({'titre': o.titre, 'espace': espace,
+                               'desc': o.description, 'lien': o.lien})
+        total = len(articles) + len(revue) + len(autres)
+    return render(request, 'recherche.html', {'q': q, 'articles': articles,
+                                               'revue': revue, 'autres': autres, 'total': total})
 
 
 def newsletter(request):
