@@ -289,7 +289,7 @@ def recherche(request):
                 Case(When(titre__icontains=q, then=Value(2)), default=Value(0), output_field=IntegerField())
                 + Case(When(resume__icontains=q, then=Value(1)), default=Value(0), output_field=IntegerField())
             ))
-            .order_by('-score', '-date_publication')[:20])
+            .order_by('-score', '-date')[:20])
         autres = []
         for model, espace in ((Ressource, 'Académie'), (ItemCommunaute, 'Communauté'),
                               (MediaSenegal, 'Médias du Sénégal')):

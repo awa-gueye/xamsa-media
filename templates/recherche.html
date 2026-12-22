@@ -41,7 +41,7 @@
       <a class="search-title" href="{{ it.url }}" target="_blank" rel="noopener">{{ it.titre_propre }}</a>
       <div class="search-meta">
         <span class="search-badge search-badge-src">{{ it.source.nom }}</span>
-        {% if it.date_publication %}<span>{{ it.date_publication|date:"d M Y" }}</span>{% endif %}
+        {% if it.date %}<span>{{ it.date|date:"d M Y" }}</span>{% endif %}
       </div>
       {% if it.resume %}<p class="search-snippet">{{ it.resume_propre|truncatewords:36 }}</p>{% endif %}
       <a class="search-url" href="{{ it.url }}" target="_blank" rel="noopener">{{ it.url|truncatechars:80 }}</a>
