@@ -677,9 +677,12 @@ a.lecture-author:hover .la-name{color:var(--pine)}
 .media-card .body .meta .icon{width:14px;height:14px}
 
 /* ===== Vignettes "Toutes les sections" (degrade + photo optionnelle) ===== */
-.sec-thumb{position:relative}
-.sec-thumb img{position:relative;z-index:1}
+.sec-thumb{position:relative;aspect-ratio:16/10;overflow:hidden}
+.sec-thumb img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block}
 .sec-thumb:after{content:'';position:absolute;inset:0;z-index:0;background-position:center;background-repeat:no-repeat;background-size:38%;opacity:.18}
+/* Grille des sections : forcer la meme hauteur sur les 3 cartes */
+.cardgrid{align-items:stretch}
+.acard{height:100%}
 .sec-actu{background:linear-gradient(135deg,#2456B0,#16305C)}
 .sec-aca{background:linear-gradient(135deg,#3B74C9,#1b3f7a)}
 .sec-com{background:linear-gradient(140deg,#16305C,#3061b8)}

@@ -45,7 +45,14 @@
       "Bash(rm -f static/manifest.webmanifest)",
       "Bash(python manage.py makemigrations redaction comptes)",
       "Bash(python manage.py test_email awagueye200411@gmail.com)",
-      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8000/)"
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8000/)",
+      "Bash(python manage.py makemigrations redaction)",
+      "Bash(DJANGO_DEBUG=0 DJANGO_ALLOWED_HOSTS=xamsamedia.com DJANGO_SECRET_KEY=test-strong-key-1234567890 python manage.py check --deploy)",
+      "Bash(python manage.py migrate espaces)",
+      "Bash(sed -n '/def latest_json/,/return JsonResponse/p' core/views.py)",
+      "Bash(sed -n '/class=\"presswall\"/,/\\\\/section>/p' templates/home.html)",
+      "Bash(mkdir -p core/templatetags)",
+      "Bash(touch core/templatetags/__init__.py)"
     ]
   }
 }

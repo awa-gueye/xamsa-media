@@ -15,7 +15,42 @@
   <meta name="apple-mobile-web-app-title" content="Xamsa Média">
   <link rel="apple-touch-icon" href="{% static 'img/logo.png' %}">
   <link rel="manifest" href="{% static 'manifest.json' %}">
-  <link rel="stylesheet" href="{% static 'css/xamsa.css' %}?v=56">
+  <link rel="stylesheet" href="{% static 'css/xamsa.css' %}?v=57">
+  {# Precharge au survol/toucher : la page suivante est deja en cache quand on clique (~0ms perçu). #}
+  <script>
+  (function(){
+    var seen = new Set();
+    function prefetch(url){
+      if(seen.has(url)) return; seen.add(url);
+      var l = document.createElement('link');
+      l.rel = 'prefetch'; l.href = url; l.as = 'document';
+      document.head.appendChild(l);
+    }
+    function sameOrigin(a){ try { return new URL(a.href).origin === location.origin; } catch(e){ return false; } }
+    function eligible(a){
+      if(!a || !a.href) return false;
+      if(a.target && a.target !== '_self') return false;
+      if(!sameOrigin(a)) return false;
+      if(a.href.indexOf('#') !== -1 && a.href.split('#')[0] === location.href.split('#')[0]) return false;
+      if(a.hasAttribute('download')) return false;
+      var p = new URL(a.href).pathname;
+      if(/\.(jpg|jpeg|png|gif|webp|svg|pdf|zip|mp4|mp3)$/i.test(p)) return false;
+      return true;
+    }
+    var hoverTimer;
+    document.addEventListener('mouseover', function(e){
+      var a = e.target.closest && e.target.closest('a');
+      if(!eligible(a)) return;
+      clearTimeout(hoverTimer);
+      hoverTimer = setTimeout(function(){ prefetch(a.href); }, 65);
+    }, true);
+    document.addEventListener('mouseout', function(){ clearTimeout(hoverTimer); }, true);
+    document.addEventListener('touchstart', function(e){
+      var a = e.target.closest && e.target.closest('a');
+      if(eligible(a)) prefetch(a.href);
+    }, {capture:true, passive:true});
+  })();
+  </script>
 </head>
 <body>
   <header>
