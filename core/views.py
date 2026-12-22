@@ -264,13 +264,36 @@ def communaute(request, type_slug=None):
                    extra={'contributions': contributions})
 
 
-# ---------- RECHERCHE (moteur type Google : resultats classes par pertinence) ----------
+# ---------- RECHERCHE (moteur type Google : resultats classes + reponse rapide) ----------
+def _est_une_question(texte):
+    """Detecte si la requete ressemble a une question (point d'interrogation OU
+    mot interrogatif en debut). Permet d'afficher une reponse rapide type
+    'featured snippet' Google uniquement quand c'est pertinent."""
+    t = texte.lower().strip()
+    if not t:
+        return False
+    if '?' in t:
+        return True
+    mots_q = ('qui ', 'quoi ', 'quand ', 'ou ', 'où ', 'comment ', 'pourquoi ',
+              'quel ', 'quelle ', 'quels ', 'quelles ', 'que ', "qu'est", 'est-ce',
+              'combien ', 'c\'est quoi', 'c est quoi')
+    return any(t.startswith(m) for m in mots_q)
+
+
 def recherche(request):
     q = (request.GET.get('q') or '').strip()
     articles = revue = autres = []
+    reponse_rapide = None
     total = 0
     if q:
         from django.db.models import Case, When, IntegerField, Value
+        # Reponse rapide (snippet Google) : uniquement pour les questions.
+        if _est_une_question(q):
+            try:
+                from assistant.engine import repondre as _repondre_ia
+                reponse_rapide = _repondre_ia(q)
+            except Exception:
+                reponse_rapide = None
         # Classement par pertinence : titre > chapo > corps. Un match dans le titre
         # vaut 3 points, dans le chapo 2, dans le corps 1. On trie par score decroissant.
         articles = (Article.objects.filter(
@@ -299,7 +322,8 @@ def recherche(request):
                                'desc': o.description, 'lien': o.lien})
         total = len(articles) + len(revue) + len(autres)
     return render(request, 'recherche.html', {'q': q, 'articles': articles,
-                                               'revue': revue, 'autres': autres, 'total': total})
+                                               'revue': revue, 'autres': autres,
+                                               'total': total, 'reponse_rapide': reponse_rapide})
 
 
 def newsletter(request):

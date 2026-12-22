@@ -1093,6 +1093,18 @@ a.lecture-author:hover .la-name{color:var(--pine)}
 .search-empty p{font-family:var(--sans);color:var(--muted);line-height:1.55;margin-bottom:.4rem}
 .search-empty a{color:var(--pine);font-weight:700}
 
+/* Encadre "reponse rapide" type featured snippet Google */
+.search-snippet-box{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--pine);border-radius:12px;padding:1.2rem 1.4rem;max-width:760px;box-shadow:0 2px 8px rgba(13,31,56,.04)}
+.search-snippet-head{display:flex;align-items:center;gap:.5rem;font-family:var(--sans);font-size:.78rem;font-weight:700;color:var(--pine);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.7rem}
+.search-snippet-head .icon{width:16px;height:16px}
+.search-snippet-body{font-family:var(--sans);font-size:1.02rem;line-height:1.6;color:var(--ink)}
+.search-snippet-src{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem;padding-top:.8rem;border-top:1px dashed var(--line)}
+.search-snippet-src-lbl{font-family:var(--sans);font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;align-self:center;margin-right:.3rem}
+.search-snippet-src a{font-family:var(--sans);font-size:.82rem;color:var(--pine);background:var(--cream);padding:.3rem .7rem;border-radius:999px;text-decoration:none;border:1px solid var(--line);transition:.15s}
+.search-snippet-src a:hover{background:var(--cream-2)}
+.search-snippet-src a small{color:var(--muted);font-weight:400}
+.search-snippet-foot{font-family:var(--sans);font-size:.72rem;color:var(--muted);margin-top:.8rem;font-style:italic}
+
 /* Dark mode : liens de recherche en version plus claire */
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]) .search-title{color:#8ab4f8}
