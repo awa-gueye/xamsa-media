@@ -7,11 +7,18 @@ def notifications(request):
     from django.conf import settings
     ctx = {'notifs_non_lues': 0, 'moderation_en_attente': 0,
            'google_active': getattr(settings, 'GOOGLE_OAUTH_ACTIF', False)}
-    if request.user.is_authenticated:
-        ctx['notifs_non_lues'] = request.user.notifications.filter(lu=False).count()
-        if request.user.is_superuser:
-            from .models import Contribution
-            ctx['moderation_en_attente'] = Contribution.objects.filter(statut='attente').count()
+    # IMPORTANT : ce processor s'execute pour TOUTES les pages (via base.html).
+    # Si la base est injoignable (quota Neon depasse par ex.), on ne doit PAS
+    # planter la page avec un 500 : on renvoie simplement des valeurs par defaut
+    # (la page s'affiche sans compteurs de notifs, ce qui est acceptable).
+    try:
+        if request.user.is_authenticated:
+            ctx['notifs_non_lues'] = request.user.notifications.filter(lu=False).count()
+            if request.user.is_superuser:
+                from .models import Contribution
+                ctx['moderation_en_attente'] = Contribution.objects.filter(statut='attente').count()
+    except Exception:
+        pass
     return ctx
 
 

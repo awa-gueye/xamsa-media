@@ -54,6 +54,10 @@ MIDDLEWARE = [
     # pour ne pas limiter les fichiers statiques).
     'core.security.RateLimitMiddleware',
     'core.security.SecurityHeadersMiddleware',
+    # Filet de securite : si la DB est down (quota depasse, panne reseau),
+    # on affiche une page de maintenance 503 au lieu d'une page 500 nue.
+    # DOIT etre place APRES les autres middlewares pour attraper leurs erreurs.
+    'core.security.DatabaseUnavailableMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',

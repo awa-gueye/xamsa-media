@@ -65,6 +65,62 @@ class SecurityHeadersMiddleware:
         return response
 
 
+class DatabaseUnavailableMiddleware:
+    """Si la base de donnees est injoignable (quota depasse, maintenance, panne
+    reseau, etc.), au lieu d'afficher une page 500 nue, on renvoie une page de
+    maintenance propre avec un code 503 (Service Unavailable, bien compris par
+    Google : il ne desindexera pas le site). Les ressources statiques et /ping
+    restent servis normalement (utiles au monitoring).
+
+    Note Django : pour attraper les exceptions des vues il FAUT utiliser
+    process_exception (pas try/except dans __call__), sinon Django intercepte
+    l'exception avant qu'elle ne remonte."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        return self.get_response(request)
+
+    def process_exception(self, request, exception):
+        from django.db.utils import OperationalError, InterfaceError
+        if not isinstance(exception, (OperationalError, InterfaceError)):
+            return None   # autre exception : laisse Django la gerer normalement
+        # Pour les appels API (JSON), on renvoie un JSON d'erreur propre.
+        if request.path.startswith('/api/') or \
+                request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            from django.http import JsonResponse
+            return JsonResponse(
+                {'ok': False, 'erreur': 'service_indisponible'}, status=503)
+        # Page HTML de maintenance (utilise un template simple, sans DB).
+        from django.shortcuts import render
+        try:
+            resp = render(request, 'maintenance.html', status=503)
+        except Exception:
+            # Dernier filet : HTML minimal en dur si meme le template rate.
+            from django.http import HttpResponse
+            resp = HttpResponse(_HTML_MAINTENANCE, status=503,
+                                 content_type='text/html; charset=utf-8')
+        resp['Retry-After'] = '600'   # dis a Google : reessaie dans 10 min
+        resp['Cache-Control'] = 'no-store'
+        return resp
+
+
+_HTML_MAINTENANCE = """<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maintenance - Xamsa Media</title>
+<style>body{font-family:-apple-system,system-ui,sans-serif;background:#F4F6FA;color:#0D1F38;
+display:grid;place-items:center;min-height:100vh;margin:0;padding:1.5rem;text-align:center}
+.box{max-width:480px;background:#fff;border-radius:16px;padding:2rem;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+h1{font-size:1.5rem;margin:.5rem 0 1rem}p{color:#5a6474;line-height:1.5}
+.ic{font-size:2.4rem;margin-bottom:.5rem}</style></head>
+<body><div class="box"><div class="ic">&#x2699;&#xfe0f;</div>
+<h1>Maintenance en cours</h1>
+<p>Xamsa Media est momentan&eacute;ment indisponible. Nos &eacute;quipes travaillent
+&agrave; r&eacute;tablir le service. Merci de r&eacute;essayer dans quelques minutes.</p>
+</div></body></html>"""
+
+
 # ---------------------------------------------------------------------------
 # Limitation de débit (rate limiting) par IP.
 # ---------------------------------------------------------------------------
