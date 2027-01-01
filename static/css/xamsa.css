@@ -201,7 +201,7 @@ section.block{padding:4.5rem 0}
 .lecture-hero{position:relative;color:#fff;overflow:hidden;background:linear-gradient(135deg,var(--pine-deep),#0b1d3a)}
 /* Image en banniere pleine largeur, puis texte centre dans un bloc sombre. */
 .lecture-hero .veil{display:none}
-.lecture-hero img.bg{position:relative;inset:auto;display:block;width:100%;height:auto;max-width:100%;object-fit:contain;object-position:center}
+.lecture-hero img.bg{position:relative;inset:auto;display:block;width:100%;height:auto;aspect-ratio:21/9;max-height:460px;object-fit:cover;object-position:center}
 .lecture-hero-inner{position:relative;z-index:1;padding:1.4rem 0 1.8rem}
 .lecture-hero .retour{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--sans);font-weight:700;font-size:.78rem;color:var(--ochre-soft);margin-bottom:.6rem}
 .lecture-hero h1{font-size:clamp(1.4rem,2.6vw,2.1rem);line-height:1.2;margin:.5rem 0;max-width:36ch}
