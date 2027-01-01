@@ -861,12 +861,17 @@ a.lecture-author:hover .la-name{color:var(--pine)}
 /* ===== Chatbot mobile : plein ecran fiable (hauteur dynamique + zones sures) ===== */
 @media(max-width:600px){
   .chat-panel{width:100vw;height:100dvh}
-  .chat-head{padding-top:calc(1.1rem + env(safe-area-inset-top))}
-  .chat-input{padding-bottom:calc(.9rem + env(safe-area-inset-bottom))}
-  .chat-body{padding:1rem}
-  .msg{font-size:.95rem;max-width:90%}
-  .chat-name{font-size:1.05rem}
-  .fab{bottom:calc(1rem + env(safe-area-inset-bottom))}
+  .chat-head{padding:.9rem 1rem calc(.9rem) 1rem;padding-top:calc(.9rem + env(safe-area-inset-top))}
+  .chat-input{padding:.7rem .8rem;padding-bottom:calc(.7rem + env(safe-area-inset-bottom))}
+  .chat-body{padding:.9rem}
+  .msg{font-size:.95rem;max-width:90%;padding:.65rem .85rem}
+  .chat-name{font-size:1rem}
+  /* iOS zoome automatiquement l'ecran des qu'un input a une taille de texte < 16px.
+     C'est pour ca que la page paraissait enorme apres ouverture du chat. */
+  .chat-input input{font-size:16px;padding:.7rem 1rem}
+  .chat-input button{width:42px;height:42px}
+  .fab{bottom:calc(1rem + env(safe-area-inset-bottom));width:56px;height:56px}
+  .fab-label{font-size:.85rem}
 }
 
 /* ===== Reductions de texte mobile supplementaires (pages internes) ===== */
@@ -885,6 +890,10 @@ a.lecture-author:hover .la-name{color:var(--pine)}
   /* Formulaires (inscription, publier, profil) */
   .field label{font-size:.8rem}
   .field input,.field select,.field textarea,.pub-form .inp,.comm-field textarea{font-size:16px;padding:.7rem .85rem}
+  /* Regle generale anti-zoom iOS : tout input < 16px declenche un zoom auto de la page
+     au focus (que seule une action manuelle peut annuler). On force donc 16px partout. */
+  input[type="text"],input[type="search"],input[type="email"],input[type="password"],
+  input[type="tel"],input[type="url"],input[type="number"],textarea,select{font-size:16px !important}
   .auth-left{display:none}
   /* Boutons plus compacts */
   .btn{padding:.7rem 1.1rem;font-size:.92rem}

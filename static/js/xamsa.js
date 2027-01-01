@@ -78,7 +78,9 @@
       slides.forEach(function (s, i) { s.classList.toggle('on', i === cur); });
       dots.forEach(function (d, i) { d.classList.toggle('on', i === cur); });
     }
-    function auto() { if (reduce) return; clearInterval(timer); timer = setInterval(function () { show(cur + 1); }, 5500); }
+    /* Le carrousel tourne meme en mode "reduire les animations" : c'est une
+       navigation entre publications, pas un effet decoratif. */
+    function auto() { clearInterval(timer); timer = setInterval(function () { show(cur + 1); }, 5500); }
     dots.forEach(function (d) {
       d.addEventListener('click', function (e) { e.preventDefault(); show(+d.dataset.i); auto(); });
     });
@@ -86,12 +88,14 @@
   })();
 
   // ---- Mur de la presse : defilement auto (rAF) + fleches gauche/droite ----
+  // Le mur continue a bouger meme si l'OS demande "reduire les animations" :
+  // c'est un element fonctionnel (flux d'actualite), pas une animation decorative.
   var marquee = document.querySelector('.marquee');
   var wallPaused = false, wallResumeTimer, wallLast = 0;
   function wallLoop(ts) {
     var dt = wallLast ? ts - wallLast : 0;
     wallLast = ts;
-    if (marquee && track && !wallPaused && !reduce && dt > 0 && dt < 120) {
+    if (marquee && track && !wallPaused && dt > 0 && dt < 120) {
       marquee.scrollLeft += 0.055 * dt;                 // ~55 px/s, vitesse constante
       var moitie = track.scrollWidth / 2;               // contenu duplique : boucle a la moitie
       if (moitie > 0 && marquee.scrollLeft >= moitie) marquee.scrollLeft -= moitie;
