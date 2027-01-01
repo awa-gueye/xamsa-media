@@ -953,11 +953,12 @@ a.lecture-author:hover .la-name{color:var(--pine)}
 .hero-latest .wrap{max-width:1180px}
 .hl-card{display:block;background:var(--card,#fff);color:var(--ink,#1a1a17);border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.28);text-decoration:none;transition:transform .28s ease,box-shadow .28s ease}
 .hl-card:hover{transform:translateY(-4px);box-shadow:0 28px 62px rgba(0,0,0,.38)}
-/* Banniere cinema : hauteur fixe + cadre sombre + object-fit:contain
-   -> l'image est affichee ENTIEREMENT (pas de crop, pas de zoom),
-   les cotes eventuels sont un leger letterbox sombre, jamais du blanc. */
-.hl-media{width:100%;height:clamp(180px,26vw,380px);overflow:hidden;background:linear-gradient(135deg,var(--pine-deep,#0d1f17),#0b1d3a)}
-.hl-media img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;animation:hlZoom 20s ease-in-out infinite alternate;will-change:transform}
+/* Banniere cinema : cadre pleine largeur, image maximisee dans le cadre.
+   Cover : remplit TOUT le cadre, pas de blanc ni de letterbox sombre disgracieux.
+   object-position:center top : on montre le HAUT de l'image (ou se trouve
+   generalement le titre / premiere une) plutot qu'un decoupage au milieu. */
+.hl-media{width:100%;height:clamp(200px,28vw,400px);overflow:hidden;background:#0d1f17}
+.hl-media img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top;animation:hlZoom 20s ease-in-out infinite alternate;will-change:transform}
 @keyframes hlIn{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes hlZoom{from{transform:scale(1)}to{transform:scale(1.035)}}
 @media (prefers-reduced-motion:reduce){.hl-card{animation:none}.hl-media img{animation:none}}
