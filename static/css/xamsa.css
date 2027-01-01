@@ -616,6 +616,10 @@ img.uav{padding:0;object-fit:cover}
 .rich-toolbar button{min-width:32px;height:32px;padding:0 .45rem;border:none;background:transparent;border-radius:7px;color:var(--ink);font-size:.95rem;font-weight:700;cursor:pointer;display:grid;place-items:center}
 .rich-toolbar button:hover{background:var(--paper);color:var(--pine)}
 .rich-toolbar button .icon{width:17px;height:17px}
+/* Bouton Lien : texte + icone pour etre reconnaissable au premier coup d'oeil. */
+.rich-toolbar .rich-link-btn{gap:.35rem;padding:0 .7rem;display:inline-flex;align-items:center;background:var(--paper);border:1px solid var(--line);font-weight:700;font-size:.85rem}
+.rich-toolbar .rich-link-btn:hover{background:var(--pine);color:#fff;border-color:var(--pine)}
+.rich-toolbar .rich-link-btn span{font-family:var(--sans)}
 .rich-sep{width:1px;height:20px;background:var(--line);margin:0 .3rem}
 .rich-editor{min-height:240px;max-height:60vh;overflow-y:auto;padding:1rem 1.1rem;font-family:var(--sans);font-size:1.05rem;line-height:1.7;color:var(--ink);outline:none}
 .rich-editor:empty:before{content:attr(data-placeholder);color:var(--muted)}

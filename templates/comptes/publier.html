@@ -40,14 +40,14 @@
           <span class="rich-sep"></span>
           <button type="button" data-cmd="insertUnorderedList" title="Liste à puces" aria-label="Liste à puces"><svg class="icon" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
           <button type="button" data-cmd="insertOrderedList" title="Liste numérotée" aria-label="Liste numérotée"><svg class="icon" viewBox="0 0 24 24"><path d="M10 6h11M10 12h11M10 18h11M4 6h1v4M4 10h2M4 16l2 0 0 2-2 0 0-2"/></svg></button>
-          <button type="button" data-link="1" title="Lien" aria-label="Insérer un lien"><svg class="icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg></button>
+          <button type="button" data-link="1" class="rich-link-btn" title="Transformer le texte selectionne en lien cliquable" aria-label="Insérer un lien"><svg class="icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg><span>Lien</span></button>
           <span class="rich-sep"></span>
           <button type="button" data-cmd="removeFormat" title="Effacer la mise en forme" aria-label="Effacer la mise en forme"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7l-2 13M15 7l2 13M6 20h12"/></svg></button>
         </div>
         <div class="rich-editor" id="richEditor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Rédigez votre contenu ici. Utilisez la barre d'outils pour le mettre en forme."></div>
       </div>
       {{ form.corps }}
-      <small class="hint">Mettez en forme votre texte : gras, titres, listes, citations, liens.</small>
+      <small class="hint">Mettez en forme votre texte : gras, titres, listes, citations. <strong>Pour un lien</strong> : sélectionnez le mot ou groupe de mots, puis cliquez sur « Lien » et collez l'adresse.</small>
     </div>
     <div class="grid2">
       <div class="field"><label>Image de la publication</label>{{ form.image }}<small class="hint">JPG, PNG…</small></div>

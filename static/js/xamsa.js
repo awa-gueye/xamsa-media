@@ -168,8 +168,20 @@
         var cur = (document.queryCommandValue('formatBlock') || '').toLowerCase();
         document.execCommand('formatBlock', false, (cur === tag) ? 'p' : tag);
       } else if (btn.dataset.link) {
-        var url = window.prompt('Adresse du lien (https://...)', 'https://');
-        if (url) { document.execCommand('createLink', false, url); }
+        // Recupere la selection actuelle (texte en surbrillance).
+        var sel = window.getSelection();
+        var texteChoisi = sel && sel.rangeCount && !sel.isCollapsed ? sel.toString() : '';
+        if (!texteChoisi) {
+          alert("Selectionnez d'abord le mot ou le groupe de mots que vous voulez rendre cliquable, puis cliquez sur le bouton Lien.");
+          return;
+        }
+        var url = window.prompt(
+          'Collez l\'adresse (URL) a ouvrir quand on clique sur "' + texteChoisi + '" :',
+          'https://');
+        if (url && url.trim() && url.trim() !== 'https://') {
+          // createLink transforme la selection en <a href="url">texte</a>.
+          document.execCommand('createLink', false, url.trim());
+        }
       }
       sync();
     });

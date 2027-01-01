@@ -98,7 +98,6 @@ class ContributionForm(forms.ModelForm):
                   'image', 'video_url', 'fichier']
         widgets = {
             'titre': forms.TextInput(attrs={'placeholder': 'Un titre clair et accrocheur'}),
-            'categorie': forms.TextInput(attrs={'placeholder': 'Ex. Politique, Medias, Societe'}),
             'resume': forms.Textarea(attrs={'rows': 2, 'placeholder': "Une ou deux phrases qui resument l'essentiel."}),
             'corps': forms.Textarea(attrs={'rows': 12}),
             'video_url': forms.URLInput(attrs={'placeholder': 'https://www.youtube.com/watch?v=...'}),
@@ -113,6 +112,14 @@ class ContributionForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if types_autorises:
             self.fields['type'].choices = [(v, l) for v, l in Contribution.TYPES if v in types_autorises]
+        # Liste deroulante des categories disponibles (alimentee par seed + admin).
+        # On garde le champ CharField du modele : on stocke juste le nom choisi.
+        from redaction.models import Categorie
+        cats = list(Categorie.objects.values_list('nom', flat=True).order_by('nom'))
+        choix = [('', '— Choisir une rubrique —')] + [(n, n) for n in cats]
+        self.fields['categorie'] = forms.ChoiceField(
+            choices=choix, required=False, label='Catégorie',
+            widget=forms.Select(attrs={'class': 'inp'}))
         for f in self.fields.values():
             if not isinstance(f.widget, forms.ClearableFileInput):
                 f.widget.attrs.setdefault('class', 'inp')
