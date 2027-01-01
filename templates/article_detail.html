@@ -3,13 +3,13 @@
 {% block content %}
 <section class="lecture-hero">
   <div class="lecture-hero-inner wrap">
+    {% if article.visuel %}<img class="bg" src="{{ article.visuel }}" alt="" onerror="this.remove()">{% endif %}
     <div class="lh-text">
       <a class="retour" href="{% url 'home' %}"><svg class="icon" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Retour</a>
       <span class="badge clay">{{ article.get_type_display }}{% if article.categorie %} &middot; {{ article.categorie }}{% endif %}</span>
       <h1>{{ article.titre }}</h1>
       <div class="meta"><span>Lecture {{ article.temps_lecture }} min</span><span class="dot"></span><span>{{ article.date_publication|date:"d F Y" }}</span></div>
     </div>
-    {% if article.visuel %}<img class="bg" src="{{ article.visuel }}" alt="" onerror="this.remove()">{% endif %}
   </div>
 </section>
 <article class="lecture">
