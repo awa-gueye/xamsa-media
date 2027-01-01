@@ -950,22 +950,24 @@ a.lecture-author:hover .la-name{color:var(--pine)}
 
 /* ---- Accueil : dernière publication Xamsa en vedette (remplace l'ancien hero défilant) ---- */
 .hero-latest{background:var(--pine-deep,#0d1f17);padding:.8rem 0 1rem}
-.hero-latest .wrap{max-width:1180px}
+/* Largeur reduite -> + d'espace bleu sombre a gauche et a droite du cadre. */
+.hero-latest .wrap{max-width:1080px}
 .hl-card{display:block;background:var(--card,#fff);color:var(--ink,#1a1a17);border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.28);text-decoration:none;transition:transform .28s ease,box-shadow .28s ease}
 .hl-card:hover{transform:translateY(-4px);box-shadow:0 28px 62px rgba(0,0,0,.38)}
 /* Banniere cinema : cadre pleine largeur, image maximisee dans le cadre.
    Cover : remplit TOUT le cadre, pas de blanc ni de letterbox sombre disgracieux.
    object-position:center top : on montre le HAUT de l'image (ou se trouve
    generalement le titre / premiere une) plutot qu'un decoupage au milieu. */
-.hl-media{width:100%;height:clamp(200px,28vw,400px);overflow:hidden;background:#0d1f17}
+.hl-media{width:100%;height:clamp(240px,34vw,500px);overflow:hidden;background:#0d1f17}
 .hl-media img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top;animation:hlZoom 20s ease-in-out infinite alternate;will-change:transform}
 @keyframes hlIn{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes hlZoom{from{transform:scale(1)}to{transform:scale(1.035)}}
 @media (prefers-reduced-motion:reduce){.hl-card{animation:none}.hl-media img{animation:none}}
 .hl-body{padding:1rem 1.4rem 1.2rem}
 .hl-tag{display:inline-block;font-family:var(--sans);font-weight:700;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--clay,#b5651d);padding:.28rem .7rem;border-radius:999px;margin-bottom:.5rem}
-.hl-body h1{font-family:var(--sans);font-weight:800;letter-spacing:-.02em;line-height:1.14;font-size:clamp(1.25rem,2.6vw,1.95rem);margin:.05rem 0}
-.hl-body p{color:var(--muted,#5b5b52);line-height:1.5;margin-top:.5rem;font-size:.96rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hl-body h1{font-family:var(--sans);font-weight:800;letter-spacing:-.02em;line-height:1.16;font-size:clamp(1.1rem,2.1vw,1.65rem);margin:.05rem 0}
+/* On garde uniquement le titre : le chapo/resume n'est pas affiche sur l'accueil. */
+.hl-body p{display:none}
 .hl-more{display:inline-flex;align-items:center;gap:.45rem;color:var(--green,#1f7a4d);font-weight:700;margin-top:.6rem;font-size:.9rem}
 .hl-card:hover .hl-more{gap:.7rem}
 .hl-empty{background:var(--card,#fff);border-radius:20px;padding:2.6rem 2rem;text-align:center;color:var(--ink,#1a1a17)}
