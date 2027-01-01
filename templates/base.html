@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Xamsa Média">
   <link rel="apple-touch-icon" href="{% static 'img/logo.png' %}?v=2">
   <link rel="manifest" href="{% static 'manifest.json' %}">
-  <link rel="stylesheet" href="{% static 'css/xamsa.css' %}?v=75">
+  <link rel="stylesheet" href="{% static 'css/xamsa.css' %}?v=76">
   {# Precharge au survol/toucher : la page suivante est deja en cache quand on clique (~0ms perçu). #}
   <script>
   (function(){
@@ -148,9 +148,9 @@
           <div class="name">Xamsa <span>Média</span></div>
           <p>Journalisme d'investigation, analyse des médias, académie et communauté. L'observatoire indépendant de la presse sénégalaise.</p>
           <div class="social">
-            <a href="https://www.facebook.com/share/1EMtNaMrYk/?mibextid=wwXIfr" target="_blank" rel="noopener" aria-label="Facebook"><svg class="icon" viewBox="0 0 24 24"><path d="M14 9h3V6h-3a4 4 0 0 0-4 4v2H7v3h3v6h3v-6h3l1-3h-4v-2a1 1 0 0 1 1-1Z"/></svg></a>
-            <a href="https://www.tiktok.com/@dioptfm?_r=1&_t=ZS-99JmXs9ngaV" target="_blank" rel="noopener" aria-label="TikTok"><svg class="icon" viewBox="0 0 24 24"><path d="M15 4c.5 2.3 2 3.8 4.3 4v2.6c-1.6.1-3-.4-4.3-1.2v5.9a5.3 5.3 0 1 1-5.3-5.3c.3 0 .6 0 .9.1v2.7a2.6 2.6 0 1 0 1.8 2.5V4H15Z"/></svg></a>
-            <a href="https://youtube.com/@xamsamedia?si=SWsFL7YYE-C77Qje" target="_blank" rel="noopener" aria-label="YouTube"><svg class="icon" viewBox="0 0 24 24"><path d="M22 12s0-3.5-.4-5.1a2.7 2.7 0 0 0-1.9-1.9C17.9 4.5 12 4.5 12 4.5s-5.9 0-7.7.5A2.7 2.7 0 0 0 2.4 6.9C2 8.5 2 12 2 12s0 3.5.4 5.1a2.7 2.7 0 0 0 1.9 1.9c1.8.5 7.7.5 7.7.5s5.9 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9C22 15.5 22 12 22 12Z"/><path d="M10 9.2v5.6l5-2.8-5-2.8Z" fill="currentColor" stroke="none"/></svg></a>
+            <a class="social-brand" href="https://www.facebook.com/share/1EMtNaMrYk/?mibextid=wwXIfr" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#1877F2"/><path fill="#fff" d="M15.89 14.5l.53-3.42h-3.28V8.86c0-.94.46-1.85 1.93-1.85h1.5V4.09s-1.36-.23-2.66-.23c-2.72 0-4.5 1.65-4.5 4.63v2.6H6.4v3.42h3.02V22h3.72v-7.5h2.75z"/></svg></a>
+            <a class="social-brand" href="https://www.tiktok.com/@dioptfm?_r=1&_t=ZS-99JmXs9ngaV" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#000"/><path fill="#25F4EE" d="M17.5 8.5v2.3a7 7 0 0 1-4-1.3v5.5a4.5 4.5 0 1 1-4.5-4.5v2.3a2.2 2.2 0 1 0 2.2 2.2V4h2.3c.1.4.2.7.3 1.1.3 1.2.9 2.2 1.8 2.8.5.4 1.1.6 1.9.6z"/><path fill="#FE2C55" d="M18.5 9.5v2.3a7 7 0 0 1-4-1.3v5.5a4.5 4.5 0 1 1-4.5-4.5v2.3a2.2 2.2 0 1 0 2.2 2.2V5h2.3c.1.4.2.7.3 1.1.3 1.2.9 2.2 1.8 2.8.5.4 1.1.6 1.9.6z"/><path fill="#fff" d="M18 9v2.3a7 7 0 0 1-4-1.3v5.5a4.5 4.5 0 1 1-4.5-4.5v2.3a2.2 2.2 0 1 0 2.2 2.2V4.5H14c.1.4.2.7.3 1.1.3 1.2.9 2.2 1.8 2.8.5.4 1.1.6 1.9.6z"/></svg></a>
+            <a class="social-brand" href="https://youtube.com/@xamsamedia?si=SWsFL7YYE-C77Qje" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#FF0000" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.2 0 12 0 12s0 3.8.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-2 .5-5.8.5-5.8s0-3.8-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg></a>
           </div>
         </div>
         <div class="fcol">

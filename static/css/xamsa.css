@@ -228,6 +228,10 @@ footer{background:linear-gradient(180deg,var(--cream),var(--cream-2));padding:3.
 .social{display:flex;gap:.6rem;margin-top:1.3rem}
 .social a{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--pine);transition:.2s}
 .social a:hover{background:var(--pine);color:#fff}
+/* Logos de marque (Facebook, TikTok, YouTube) : garder les couleurs officielles, pas de bordure, juste un zoom au survol. */
+.social a.social-brand{border:none;padding:0;background:transparent;overflow:hidden}
+.social a.social-brand svg{width:100%;height:100%;display:block}
+.social a.social-brand:hover{background:transparent;transform:scale(1.08);box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .fcol h4{font-family:var(--sans);font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--clay);margin-bottom:1.1rem}
 .fcol a{display:block;font-family:var(--sans);font-size:.96rem;padding:.35rem 0;color:var(--ink);transition:.2s}
 .fcol a:hover{color:var(--pine)}
