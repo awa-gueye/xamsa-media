@@ -327,10 +327,15 @@ footer{background:linear-gradient(180deg,var(--cream),var(--cream-2));padding:3.
 }
 
 /* menu mobile */
-.mobile-nav{position:fixed;inset:0;background:var(--cream);z-index:70;transform:translateX(100%);transition:transform .3s;display:flex;flex-direction:column;padding:5rem 2rem 2rem}
+/* Menu mobile : panneau lateral (80% max) qui glisse depuis la droite,
+   n'occupe plus tout l'ecran et laisse voir un peu le site derriere. */
+.mobile-nav{position:fixed;top:0;right:0;bottom:0;width:min(320px,82vw);background:var(--cream);z-index:70;transform:translateX(100%);transition:transform .3s;display:flex;flex-direction:column;padding:3.2rem 1.4rem 1.4rem;box-shadow:-10px 0 30px rgba(0,0,0,.18)}
 .mobile-nav.open{transform:none}
-.mobile-nav a{font-family:var(--serif);font-size:1.6rem;color:var(--ink);padding:1rem 0;border-bottom:1px solid var(--line)}
-.mobile-nav .close{position:absolute;top:1.5rem;right:1.5rem}
+.mobile-nav a{font-family:var(--sans);font-weight:700;font-size:1.05rem;color:var(--ink);padding:.85rem .2rem;border-bottom:1px solid var(--line)}
+.mobile-nav .close{position:absolute;top:.9rem;right:1rem}
+/* Voile sombre derriere le panneau : ferme le menu au clic. */
+.mobile-nav-backdrop{position:fixed;inset:0;background:rgba(13,31,56,.42);z-index:69;opacity:0;visibility:hidden;transition:.25s}
+.mobile-nav-backdrop.on{opacity:1;visibility:visible}
 
 /* ============ AJUSTEMENTS DEMANDES ============ */
 :root{--head:86px}
@@ -880,17 +885,23 @@ a.lecture-author:hover .la-name{color:var(--pine)}
 
 /* ===== Reductions de texte mobile supplementaires (pages internes) ===== */
 @media(max-width:600px){
-  h1{font-size:1.7rem;line-height:1.18}
-  h2{font-size:1.4rem}
-  h3{font-size:1.15rem}
-  .dek,.lead,.sub{font-size:1rem}
-  .eyebrow{font-size:.72rem}
-  /* Articles / publications */
-  article.lecture{width:92vw;margin:2rem auto}
-  article.lecture .corps,.article-content{font-size:1rem;line-height:1.7}
-  article.lecture .chapo{font-size:1.05rem}
+  body{font-size:.95rem;line-height:1.55}
+  h1{font-size:1.45rem;line-height:1.2}
+  h2{font-size:1.2rem}
+  h3{font-size:1.02rem}
+  p{font-size:.95rem}
+  .dek,.lead,.sub{font-size:.95rem}
+  .eyebrow{font-size:.7rem}
+  /* Articles / publications : lecture confortable mais pas gigantesque */
+  article.lecture{width:92vw;margin:1.4rem auto}
+  article.lecture .corps,.article-content{font-size:1rem;line-height:1.65}
+  article.lecture .chapo{font-size:1rem;line-height:1.5}
   .lecture-hero{min-height:auto}
-  .lecture-hero-inner{padding:1.6rem 0 2rem}
+  .lecture-hero-inner{padding:1rem 0 1.4rem}
+  .lecture-hero h1{font-size:1.25rem;line-height:1.24}
+  /* Cartes sur l'accueil et les listes : titres compacts */
+  .hl-body h1{font-size:1.15rem}
+  .acard .body h3,.curbody h3,.tbody h3,.rubcard h3,.pub-card h3,.enq-card h3{font-size:1rem}
   /* Formulaires (inscription, publier, profil) */
   .field label{font-size:.8rem}
   .field input,.field select,.field textarea,.pub-form .inp,.comm-field textarea{font-size:16px;padding:.7rem .85rem}

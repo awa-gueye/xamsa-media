@@ -18,12 +18,17 @@
     });
   });
 
-  // ---- Menu mobile ----
-  var burger = document.getElementById('burger'), mnav = document.getElementById('mobileNav');
+  // ---- Menu mobile (panneau lateral 80%, voile cliquable pour fermer) ----
+  var burger = document.getElementById('burger'), mnav = document.getElementById('mobileNav'),
+      mnavBack = document.getElementById('mnavBackdrop');
   if (burger && mnav) {
-    burger.onclick = function () { mnav.classList.add('open'); };
-    document.getElementById('closeNav').onclick = function () { mnav.classList.remove('open'); };
-    mnav.querySelectorAll('a').forEach(function (a) { a.onclick = function () { mnav.classList.remove('open'); }; });
+    function ouvrirMenu() { mnav.classList.add('open'); if (mnavBack) mnavBack.classList.add('on'); }
+    function fermerMenu() { mnav.classList.remove('open'); if (mnavBack) mnavBack.classList.remove('on'); }
+    burger.onclick = ouvrirMenu;
+    var closeBtn = document.getElementById('closeNav');
+    if (closeBtn) closeBtn.onclick = fermerMenu;
+    if (mnavBack) mnavBack.onclick = fermerMenu;
+    mnav.querySelectorAll('a').forEach(function (a) { a.onclick = fermerMenu; });
   }
 
   // ---- Recherche ----

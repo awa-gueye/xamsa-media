@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Xamsa Média">
   <link rel="apple-touch-icon" href="{% static 'img/logo.png' %}?v=2">
   <link rel="manifest" href="{% static 'manifest.json' %}">
-  <link rel="stylesheet" href="{% static 'css/xamsa.css' %}?v=74">
+  <link rel="stylesheet" href="{% static 'css/xamsa.css' %}?v=75">
   {# Precharge au survol/toucher : la page suivante est deja en cache quand on clique (~0ms perçu). #}
   <script>
   (function(){
@@ -114,6 +114,7 @@
     </div>
   </header>
 
+  <div class="mobile-nav-backdrop" id="mnavBackdrop"></div>
   <div class="mobile-nav" id="mobileNav">
     <button class="iconbtn close" id="closeNav" aria-label="Fermer"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <a href="{% url 'home' %}">Accueil</a>
@@ -182,7 +183,7 @@
   </footer>
 
   {% include 'partials/chatbot.html' %}
-  <script src="{% static 'js/xamsa.js' %}?v=58"></script>
+  <script src="{% static 'js/xamsa.js' %}?v=59"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
