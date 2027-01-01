@@ -21,7 +21,7 @@ from redaction.models import Categorie
 from veille.models import Source
 
 CATEGORIES = ['Investigation', 'Économie', 'Politique', 'Environnement',
-              'Science & Tech', 'Santé', 'Culture & Religion', 'Sport']
+              'Science & Tech', 'Santé', 'Culture & Religion', 'Sport', 'Général']
 
 # Annuaire des medias senegalais reels. (titre, type, description, meta, lien, illustration)
 MEDIAS_SENEGAL = [

@@ -19,6 +19,7 @@ POLES = {
     'Santé': "Système de soins, prévention et accès.",
     'Culture & Religion': "Arts, société et faits religieux.",
     'Sport': "Disciplines, clubs et grands rendez-vous.",
+    'Général': "Toutes les autres actualités et sujets transverses.",
 }
 
 # Libelles des sous-onglets "Medias du Senegal".
@@ -95,7 +96,12 @@ def _rafraichir_brief_si_perime():
     from django.utils import timezone
     from veille.models import Brief
     global _brief_essai_ts
-    dernier = Brief.objects.first()
+    # Protection anti-crash si la DB est injoignable (quota Neon, panne, etc.) :
+    # on retourne silencieusement pour laisser l'accueil s'afficher depuis le cache.
+    try:
+        dernier = Brief.objects.first()
+    except Exception:
+        return
     if dernier and dernier.date == timezone.localdate():
         return
     now = time.time()

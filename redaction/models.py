@@ -74,6 +74,30 @@ class Article(models.Model):
         super().save(*args, **kwargs)
 
     @property
+    def corps_html(self):
+        """Corps rendu pour l'affichage, avec liens automatiquement cliquables.
+
+        - Si l'auteur a colle du HTML (depuis Word, un editeur enrichi, etc.),
+          on l'assainit (meme pipeline que les contributions) : on garde les
+          balises de mise en forme (p, strong, em, a, ul, h2, h3...) et on
+          retire tout ce qui est dangereux (scripts, onclick, iframe...).
+        - Sinon (texte simple), on transforme automatiquement toute URL en
+          lien cliquable (urlize) et on preserve les retours a la ligne.
+        """
+        from django.template.defaultfilters import urlize, linebreaks
+        from django.utils.safestring import mark_safe
+        from comptes.sanitize import nettoyer_html
+        corps = (self.corps or '').strip()
+        if not corps:
+            return ''
+        # Detection HTML : si on voit une balise, on passe par l'assainisseur.
+        if '<' in corps and '>' in corps:
+            return mark_safe(nettoyer_html(corps))
+        # Texte brut : urlize (liens cliquables) + linebreaks (paragraphes).
+        # autoescape=True protege des caracteres speciaux dans le texte.
+        return mark_safe(linebreaks(urlize(corps, autoescape=True)))
+
+    @property
     def visuel(self):
         """URL de l'image a afficher : fichier envoye, sinon URL externe."""
         if self.image:

@@ -14,7 +14,7 @@
 <article class="lecture">
   {% if article.chapo %}<p class="chapo">{{ article.chapo }}</p>{% endif %}
   {% if article.video_embed %}<div class="video-embed"><iframe src="{{ article.video_embed }}" title="{{ article.titre }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>{% endif %}
-  <div class="corps">{{ article.corps|linebreaks }}</div>
+  <div class="corps">{{ article.corps_html }}</div>
   <div class="reactions">
     <button class="jaime-btn{% if a_aime %} on{% endif %}" type="button" id="jaimeBtn"
       data-url="{% url 'article_jaime' article.slug %}"{% if not user.is_authenticated %} data-login="{% url 'connexion' %}?next={{ request.path }}"{% endif %}>
