@@ -100,8 +100,19 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         from django.core.management import call_command
 
+        # Illustrations par defaut pour certaines categories (visuel utilise
+        # uniquement si la redaction n'a pas encore choisi d'image dans l'admin).
+        IMAGES_CAT = {
+            'Général': static('img/rubriques/general.webp'),
+        }
         for nom in CATEGORIES:
-            Categorie.objects.get_or_create(nom=nom)
+            cat, cree = Categorie.objects.get_or_create(nom=nom)
+            # Si la categorie existe deja sans image ET qu'on a une image par
+            # defaut pour elle, on la complete (sans ecraser une image choisie).
+            img_defaut = IMAGES_CAT.get(nom)
+            if img_defaut and not cat.image and not cat.image_url:
+                cat.image_url = img_defaut
+                cat.save(update_fields=['image_url'])
 
         # Sources du mur de la presse : liste blanche UNIQUE (voir la commande
         # sources_officielles). On délègue pour ne JAMAIS réintroduire un site
