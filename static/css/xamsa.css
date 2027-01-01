@@ -198,16 +198,21 @@ section.block{padding:4.5rem 0}
 .tbody p{font-family:var(--sans);font-size:.95rem;color:var(--muted)}
 
 /* ===== LECTURE ENRICHIE ===== */
-.lecture-hero{position:relative;color:#fff;overflow:hidden;min-height:clamp(300px,42vh,420px);display:flex;align-items:flex-end;background:linear-gradient(135deg,var(--pine-deep),#0b1d3a)}
-/* Image complete : 'contain' au lieu de 'cover' -> rien n'est rogne. */
-.lecture-hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;z-index:0}
-/* Voile uniquement sur le bas, pour la lisibilite du titre, sans assombrir l'image. */
-.lecture-hero .veil{position:absolute;left:0;right:0;bottom:0;height:60%;background:linear-gradient(180deg,transparent,rgba(13,31,56,.92));z-index:1}
-.lecture-hero-inner{position:relative;z-index:1;padding:2.5rem 0 3rem}
-.lecture-hero .retour{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--sans);font-weight:700;font-size:.82rem;color:var(--ochre-soft);margin-bottom:1rem}
-.lecture-hero h1{font-size:clamp(2rem,4.5vw,3.4rem);max-width:24ch;margin:.8rem 0}
-.lecture-hero .meta{display:flex;gap:1rem;align-items:center;font-family:var(--sans);font-weight:700;font-size:.74rem;color:var(--ochre-soft)}
+.lecture-hero{position:relative;color:#fff;overflow:hidden;background:linear-gradient(135deg,var(--pine-deep),#0b1d3a)}
+/* Plus de chevauchement : l'image prend sa propre colonne a droite, le texte a gauche. */
+.lecture-hero .veil{display:none}
+.lecture-hero-inner{position:relative;z-index:1;padding:1.8rem 0 2rem;display:grid;grid-template-columns:1.2fr .9fr;gap:2rem;align-items:center}
+.lecture-hero-inner > .lh-text{min-width:0}
+.lecture-hero img.bg{position:relative;inset:auto;width:100%;height:auto;max-height:340px;object-fit:contain;object-position:center;border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.35);background:rgba(255,255,255,.04);padding:.6rem}
+.lecture-hero .retour{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--sans);font-weight:700;font-size:.78rem;color:var(--ochre-soft);margin-bottom:.8rem}
+.lecture-hero h1{font-size:clamp(1.35rem,2.4vw,1.95rem);line-height:1.18;margin:.6rem 0;max-width:34ch}
+.lecture-hero .meta{display:flex;gap:1rem;align-items:center;font-family:var(--sans);font-weight:700;font-size:.72rem;color:var(--ochre-soft)}
 .lecture-hero .meta .dot{width:4px;height:4px;border-radius:50%;background:var(--ochre)}
+@media(max-width:820px){
+  .lecture-hero-inner{grid-template-columns:1fr;gap:1rem;padding:1.4rem 0 1.6rem}
+  .lecture-hero img.bg{max-height:240px;order:-1}
+  .lecture-hero h1{font-size:1.35rem;line-height:1.22}
+}
 article.lecture{width:min(760px,92vw);margin:3rem auto}
 article.lecture .chapo{font-family:var(--serif);font-size:1.4rem;font-style:italic;color:var(--pine);margin-bottom:1.5rem}
 article.lecture .corps{font-family:var(--serif);font-size:1.2rem;line-height:1.75}
