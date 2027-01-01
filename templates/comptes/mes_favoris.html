@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load xamsa_extras %}
 {% block title %}Mes favoris &middot; Xamsa Média{% endblock %}
 {% block content %}
 <section class="page-hero"><div class="wrap">
@@ -13,7 +14,7 @@
     <a class="acard reveal" href="{% url 'publication_detail' c.pk %}">
       <div class="thumb">{% if c.image %}<img src="{{ c.image.url }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}<span class="badge pine">{{ c.get_type_display }}</span></div>
       <div class="body"><h3>{{ c.titre }}</h3>{% if c.resume %}<p>{{ c.resume|truncatewords:16 }}</p>{% endif %}
-        <span class="meta">{{ c.auteur.get_full_name|default:c.auteur.username }} &middot; {{ c.date|date:"d F Y" }}</span></div>
+        <span class="meta">{{ c.auteur|nom_auteur }} &middot; {{ c.date|date:"d F Y" }}</span></div>
     </a>
     {% endfor %}
   </div>

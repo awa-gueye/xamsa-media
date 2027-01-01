@@ -232,6 +232,13 @@ footer{background:linear-gradient(180deg,var(--cream),var(--cream-2));padding:3.
 .social a.social-brand{border:none;padding:0;background:transparent;overflow:hidden}
 .social a.social-brand svg{width:100%;height:100%;display:block}
 .social a.social-brand:hover{background:transparent;transform:scale(1.08);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+
+/* Champs mot de passe : petit oeil pour voir/cacher le texte saisi. */
+.pwd-wrap{position:relative;display:block}
+.pwd-wrap input{width:100%;padding-right:2.6rem}
+.pwd-toggle{position:absolute;top:50%;right:.5rem;transform:translateY(-50%);width:34px;height:34px;border:none;background:transparent;border-radius:8px;cursor:pointer;display:grid;place-items:center;color:var(--muted);padding:0}
+.pwd-toggle:hover{background:var(--cream-2);color:var(--pine)}
+.pwd-toggle .icon{width:18px;height:18px}
 .fcol h4{font-family:var(--sans);font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--clay);margin-bottom:1.1rem}
 .fcol a{display:block;font-family:var(--sans);font-size:.96rem;padding:.35rem 0;color:var(--ink);transition:.2s}
 .fcol a:hover{color:var(--pine)}

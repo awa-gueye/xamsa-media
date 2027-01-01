@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load xamsa_extras %}
 {% block title %}{{ pub.titre }} &middot; Xamsa Média{% endblock %}
 {% block content %}
 <section class="lecture-hero">
@@ -17,7 +18,7 @@
     {% if pub.auteur.profil.photo %}<img class="la-av" src="{{ pub.auteur.profil.photo.url }}" alt="">
     {% else %}<span class="la-av">{{ pub.auteur.first_name.0|default:pub.auteur.username.0|upper }}</span>{% endif %}
     <div>
-      <span class="la-name">{{ pub.auteur.get_full_name|default:pub.auteur.username }}</span>
+      <span class="la-name">{{ pub.auteur|nom_auteur }}</span>
       <span class="la-role">{% if pub.auteur.profil %}{{ pub.auteur.profil.get_type_profil_display }}{% else %}Contributeur{% endif %} &middot; Xamsa Média</span>
     </div>
   </a>

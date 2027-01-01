@@ -195,6 +195,31 @@
     if (form) form.addEventListener('submit', sync);
   })();
 
+  // ---- Champs mot de passe : petit oeil pour voir/cacher le texte saisi ----
+  (function () {
+    document.querySelectorAll('input[type="password"]').forEach(function (inp) {
+      if (inp.dataset.pwdWrapped) return;
+      inp.dataset.pwdWrapped = '1';
+      var wrap = document.createElement('div');
+      wrap.className = 'pwd-wrap';
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.appendChild(inp);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pwd-toggle';
+      btn.setAttribute('aria-label', 'Afficher le mot de passe');
+      btn.innerHTML = '<svg class="icon pwd-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="icon pwd-eye-off" viewBox="0 0 24 24" style="display:none"><path d="m1 1 22 22M10.6 10.6a3 3 0 0 0 4.2 4.2M9.4 5.2A11 11 0 0 1 12 5c7 0 11 7 11 7a20 20 0 0 1-3.2 4.1M6.6 6.6A20 20 0 0 0 1 12s4 7 11 7a11 11 0 0 0 4.6-1"/></svg>';
+      wrap.appendChild(btn);
+      btn.addEventListener('click', function () {
+        var montre = inp.type === 'password';
+        inp.type = montre ? 'text' : 'password';
+        btn.querySelector('.pwd-eye').style.display = montre ? 'none' : '';
+        btn.querySelector('.pwd-eye-off').style.display = montre ? '' : 'none';
+        btn.setAttribute('aria-label', montre ? 'Cacher le mot de passe' : 'Afficher le mot de passe');
+      });
+    });
+  })();
+
   // ---- Bascule thème clair / sombre ----
   (function () {
     var t = document.getElementById('themeToggle');

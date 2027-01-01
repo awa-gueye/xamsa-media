@@ -1,14 +1,15 @@
 {% extends 'base.html' %}
-{% block title %}{{ auteur.get_full_name|default:auteur.username }} &middot; Xamsa Média{% endblock %}
+{% load xamsa_extras %}
+{% block title %}{{ auteur|nom_auteur }} &middot; Xamsa Média{% endblock %}
 {% block content %}
 <section class="page-hero"><div class="wrap compte-hero">
   <div class="ch-av">
-    {% if profil.photo %}<img src="{{ profil.photo.url }}" alt="Photo de {{ auteur.get_full_name|default:auteur.username }}">
+    {% if profil.photo %}<img src="{{ profil.photo.url }}" alt="Photo de {{ auteur|nom_auteur }}">
     {% else %}<span>{{ auteur.first_name.0|default:auteur.username.0|upper }}</span>{% endif %}
   </div>
   <div>
     <span class="eyebrow">Profil</span>
-    <h1>{{ auteur.get_full_name|default:auteur.username }}</h1>
+    <h1>{{ auteur|nom_auteur }}</h1>
     <p class="dek">{% if profil %}{{ profil.get_type_profil_display }}{% else %}Contributeur{% endif %}
       {% if profil.localisation %} &middot; {{ profil.localisation }}{% endif %}
       {% if profil.organisation %} &middot; {{ profil.organisation }}{% endif %}</p>
