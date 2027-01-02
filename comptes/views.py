@@ -302,19 +302,34 @@ def profil_public(request, user_id):
 def publier(request):
     profil = getattr(request.user, 'profil', None)
     ptype = profil.type_profil if profil else 'lecteur'
-    autorises = Contribution.TYPES_PAR_PROFIL.get(ptype, ['sujet'])
-    form = ContributionForm(autorises, request.POST or None, request.FILES or None)
+    # La redaction (admin / superuser / staff) peut publier n'importe quel type
+    # de contenu et choisir n'importe quelle destination, sans moderation.
+    est_admin = bool(request.user.is_superuser or request.user.is_staff)
+    if est_admin:
+        autorises = [v for v, _ in Contribution.TYPES]
+    else:
+        autorises = Contribution.TYPES_PAR_PROFIL.get(ptype, ['sujet', 'autre'])
+    form = ContributionForm(autorises, est_admin, request.POST or None, request.FILES or None)
     if request.method == 'POST' and form.is_valid():
         contrib = form.save(commit=False)
         contrib.auteur = request.user
         contrib.save()
-        # Pré-modération IA (semi-automatique) : publie, rejette ou met en attente.
-        from assistant.moderation import appliquer_moderation
-        de_confiance = bool(profil and profil.de_confiance)
-        try:
-            appliquer_moderation(contrib, de_confiance=de_confiance)
-        except Exception:
-            pass  # en cas de souci, la contribution reste en attente (file humaine)
+        # Admin : publication immediate, aucune moderation ; utilisateur externe :
+        # moderation IA puis validation humaine si besoin.
+        if est_admin:
+            contrib.statut = 'publie'
+            contrib.moderation_verdict = 'publier'
+            contrib.moderation_score = 100
+            contrib.moderation_note = 'Publie par la redaction.'
+            contrib.save(update_fields=['statut', 'moderation_verdict',
+                                        'moderation_score', 'moderation_note'])
+        else:
+            from assistant.moderation import appliquer_moderation
+            de_confiance = bool(profil and profil.de_confiance)
+            try:
+                appliquer_moderation(contrib, de_confiance=de_confiance)
+            except Exception:
+                pass  # en cas de souci, la contribution reste en attente (file humaine)
         if contrib.statut == 'publie':
             messages.success(request, "Votre contribution a été publiée. Merci pour votre participation !")
         elif contrib.statut == 'refuse':
@@ -528,8 +543,12 @@ def contribution_modifier(request, pk):
     contrib = get_object_or_404(Contribution, pk=pk, auteur=request.user)
     profil = getattr(request.user, 'profil', None)
     ptype = profil.type_profil if profil else 'lecteur'
-    autorises = Contribution.TYPES_PAR_PROFIL.get(ptype, ['sujet'])
-    form = ContributionForm(autorises, request.POST or None, request.FILES or None, instance=contrib)
+    est_admin = bool(request.user.is_superuser or request.user.is_staff)
+    if est_admin:
+        autorises = [v for v, _ in Contribution.TYPES]
+    else:
+        autorises = Contribution.TYPES_PAR_PROFIL.get(ptype, ['sujet', 'autre'])
+    form = ContributionForm(autorises, est_admin, request.POST or None, request.FILES or None, instance=contrib)
     if request.method == 'POST' and form.is_valid():
         form.save()
         messages.success(request, 'Votre contribution a été mise à jour.')

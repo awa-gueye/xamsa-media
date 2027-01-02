@@ -16,8 +16,16 @@
   <form method="post" enctype="multipart/form-data" class="pub-form">
     {% csrf_token %}
     <div class="grid2">
-      <div class="field"><label>Type de contenu</label>{{ form.type }}</div>
+      <div class="field">
+        <label>Type de contenu</label>{{ form.type }}
+        {% if form.type.errors %}<div class="errmsg">{{ form.type.errors.0 }}</div>{% endif %}
+      </div>
       <div class="field"><label>Catégorie <span class="opt">(optionnel)</span></label>{{ form.categorie }}</div>
+    </div>
+    <div class="field" id="champTypeAutre" style="display:none">
+      <label>Précisez le type de contenu</label>{{ form.type_autre }}
+      <small class="hint">Ex. podcast, infographie, interview vidéo, bande dessinée…</small>
+      {% if form.type_autre.errors %}<div class="errmsg">{{ form.type_autre.errors.0 }}</div>{% endif %}
     </div>
     <div class="field">
       <label>Où publier cette contribution ?</label>{{ form.destination }}
@@ -25,7 +33,11 @@
       {% if form.destination.errors %}<div class="errmsg">{{ form.destination.errors.0 }}</div>{% endif %}
     </div>
     <div class="field"><label>Titre</label>{{ form.titre }}{% if form.titre.errors %}<div class="errmsg">{{ form.titre.errors.0 }}</div>{% endif %}</div>
-    <div class="field"><label>Résumé <span class="opt">(optionnel)</span></label>{{ form.resume }}</div>
+    <div class="field">
+      <label>Résumé <span class="opt">(200 caractères max)</span></label>{{ form.resume }}
+      <small class="hint" id="compteurResume">0 / 200 caractères</small>
+      {% if form.resume.errors %}<div class="errmsg">{{ form.resume.errors.0 }}</div>{% endif %}
+    </div>
     <div class="field">
       <label>Contenu</label>
       <div class="rich" id="richWrap">
@@ -58,4 +70,32 @@
     {% if edition %}<a class="btn btn-ghost btn-block" href="{% url 'compte' %}" style="margin-top:.6rem">Annuler</a>{% endif %}
   </form>
 </div></section>
+<script>
+(function(){
+  // --- Champ "Precisez" visible uniquement quand le type choisi est "Autre".
+  var selType = document.querySelector('[name="type"]');
+  var champAutre = document.getElementById('champTypeAutre');
+  function majAutre(){
+    if(!selType || !champAutre) return;
+    champAutre.style.display = (selType.value === 'autre') ? '' : 'none';
+  }
+  if(selType){ selType.addEventListener('change', majAutre); majAutre(); }
+
+  // --- Compteur 200 caracteres pour le resume.
+  var ta = document.querySelector('[name="resume"]');
+  var compteur = document.getElementById('compteurResume');
+  function majCompteur(){
+    if(!ta || !compteur) return;
+    var n = (ta.value || '').length;
+    if(n > 200){ ta.value = ta.value.slice(0, 200); n = 200; }
+    compteur.textContent = n + ' / 200 caracteres';
+    compteur.style.color = (n >= 200) ? '#b04848' : '';
+  }
+  if(ta){
+    ta.setAttribute('maxlength', '200');
+    ta.addEventListener('input', majCompteur);
+    majCompteur();
+  }
+})();
+</script>
 {% endblock %}

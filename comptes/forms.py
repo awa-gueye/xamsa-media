@@ -94,22 +94,32 @@ class ProfilForm(forms.ModelForm):
 class ContributionForm(forms.ModelForm):
     class Meta:
         model = Contribution
-        fields = ['type', 'destination', 'titre', 'categorie', 'resume', 'corps',
-                  'image', 'video_url', 'fichier']
+        fields = ['type', 'type_autre', 'destination', 'titre', 'categorie', 'resume',
+                  'corps', 'image', 'video_url', 'fichier']
         widgets = {
             'titre': forms.TextInput(attrs={'placeholder': 'Un titre clair et accrocheur'}),
-            'resume': forms.Textarea(attrs={'rows': 2, 'placeholder': "Une ou deux phrases qui resument l'essentiel."}),
+            'resume': forms.Textarea(attrs={
+                'rows': 2, 'maxlength': 200,
+                'placeholder': "Une ou deux phrases (200 caracteres maximum)."}),
             'corps': forms.Textarea(attrs={'rows': 12}),
             'video_url': forms.URLInput(attrs={'placeholder': 'https://www.youtube.com/watch?v=...'}),
+            'type_autre': forms.TextInput(attrs={
+                'placeholder': 'Precisez le type de contenu',
+                'data-type-autre': '1'}),
         }
-        labels = {'destination': 'Où publier cette contribution ?'}
+        labels = {
+            'destination': 'Où publier cette contribution ?',
+            'type_autre': 'Precisez',
+        }
         help_texts = {
             'destination': "La rédaction validera avant publication dans la rubrique choisie.",
             'video_url': "Optionnel : lien YouTube. La vidéo sera affichée dans la publication.",
+            'resume': "200 caracteres maximum.",
         }
 
-    def __init__(self, types_autorises=None, *args, **kwargs):
+    def __init__(self, types_autorises=None, est_admin=False, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self._est_admin = bool(est_admin)
         if types_autorises:
             self.fields['type'].choices = [(v, l) for v, l in Contribution.TYPES if v in types_autorises]
         # Liste deroulante des categories disponibles (alimentee par seed + admin).
@@ -120,11 +130,37 @@ class ContributionForm(forms.ModelForm):
         self.fields['categorie'] = forms.ChoiceField(
             choices=choix, required=False, label='Catégorie',
             widget=forms.Select(attrs={'class': 'inp'}))
+        # Destinations reservees a l'administration : A la une, Mur de la presse.
+        # Les utilisateurs externes ne doivent pas pouvoir les choisir.
+        if not self._est_admin:
+            self.fields['destination'].choices = [
+                (v, l) for v, l in Contribution.DESTINATIONS
+                if v not in Contribution.DESTINATIONS_ADMIN]
+        self.fields['type_autre'].required = False
         for f in self.fields.values():
             if not isinstance(f.widget, forms.ClearableFileInput):
                 f.widget.attrs.setdefault('class', 'inp')
         # L'editeur enrichi ecrit dans ce champ ; on l'identifie pour le JS.
         self.fields['corps'].widget.attrs['class'] = 'inp rich-source'
+
+    def clean(self):
+        cleaned = super().clean()
+        # Quand 'Autre' est choisi, la precision est obligatoire.
+        if cleaned.get('type') == 'autre' and not (cleaned.get('type_autre') or '').strip():
+            self.add_error('type_autre',
+                           "Merci de preciser le type de contenu quand vous choisissez 'Autre'.")
+        # Securite : un utilisateur non admin ne peut pas forcer une destination admin
+        # en trafiquant le HTML.
+        if not self._est_admin and cleaned.get('destination') in Contribution.DESTINATIONS_ADMIN:
+            self.add_error('destination',
+                           "Cette destination est reservee a la redaction.")
+        return cleaned
+
+    def clean_resume(self):
+        texte = (self.cleaned_data.get('resume') or '').strip()
+        if len(texte) > 200:
+            texte = texte[:200]
+        return texte
 
     def clean_corps(self):
         """Assainit le HTML de l'editeur enrichi (anti-XSS) avant enregistrement."""

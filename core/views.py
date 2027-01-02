@@ -30,15 +30,23 @@ MEDIA_TABS = [('histoire', 'Histoire des médias'), ('portrait', 'Portraits de j
 
 def _hero_publications(limite=4):
     """Jusqu'à 4 publications Xamsa pour le carrousel d'accueil. L'admin choisit
-    en cochant « Dernière minute » sur les articles voulus ; on complète ensuite
-    avec les plus récentes si besoin."""
-    choisies = list(Article.objects.filter(publie=True, derniere_minute=True)
-                    .order_by('-date_publication')[:limite])
-    if len(choisies) < limite:
-        deja = [a.id for a in choisies]
-        choisies += list(Article.objects.filter(publie=True).exclude(id__in=deja)
-                         .order_by('-date_publication')[:limite - len(choisies)])
-    return choisies
+    en cochant « Dernière minute » sur les articles voulus ou en publiant une
+    contribution avec destination = 'À la une' ; on complète ensuite avec les
+    plus récentes si besoin."""
+    from comptes.models import Contribution
+    # 1) Contributions marquees "A la une" par l'admin (via le formulaire /publier/).
+    hero = list(Contribution.objects.filter(statut='publie', destination='a_la_une')
+                .order_by('-date')[:limite])
+    # 2) Articles editoriaux coches "Derniere minute".
+    if len(hero) < limite:
+        hero += list(Article.objects.filter(publie=True, derniere_minute=True)
+                     .order_by('-date_publication')[:limite - len(hero)])
+    # 3) Completer avec les articles les plus recents.
+    if len(hero) < limite:
+        deja_ids = [a.id for a in hero if isinstance(a, Article)]
+        hero += list(Article.objects.filter(publie=True).exclude(id__in=deja_ids)
+                     .order_by('-date_publication')[:limite - len(hero)])
+    return hero
 
 
 def _vraie_image(url):
@@ -59,7 +67,15 @@ def _mur_items(limite=16):
     if en_cache is not None:
         return en_cache
 
-    xamsa = [{'titre': a.titre, 'url': a.get_absolute_url(), 'image': a.visuel,
+    from comptes.models import Contribution
+    # Contributions marquees "Mur de la presse" par l'admin (prioritaires sur les articles).
+    mur_contribs = [{'titre': c.titre, 'url': c.get_absolute_url(), 'image': c.visuel,
+                     'source': 'Xamsa Média', 'date': c.date, 'externe': False}
+                    for c in Contribution.objects.filter(statut='publie',
+                                                         destination='mur_presse')
+                                                 .order_by('-date')[:6]
+                    if c.visuel]
+    xamsa = mur_contribs + [{'titre': a.titre, 'url': a.get_absolute_url(), 'image': a.visuel,
               'source': 'Xamsa Média', 'date': a.date_publication, 'externe': False}
              for a in Article.objects.filter(publie=True).order_by('-date_publication')[:10]
              if a.visuel]

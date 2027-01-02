@@ -38,16 +38,24 @@ class Contribution(models.Model):
     TYPES = [
         ('sujet', 'Proposition de sujet'),
         ('article', 'Article'),
+        ('enquete', 'Enquête'),
         ('rapport', 'Rapport / dossier'),
         ('tribune', 'Tribune / analyse'),
+        ('cours', 'Cours / formation'),
         ('audio', 'Audio'),
         ('video', 'Vidéo'),
+        ('autre', 'Autre (à préciser)'),
     ]
     STATUTS = [('attente', 'En attente de validation'), ('publie', 'Publié'), ('refuse', 'Refusé')]
 
     # Destination : ou la contribution doit apparaitre une fois validee par l'admin.
+    # Les destinations reservees a l'admin (A la une, Mur de la presse) sont filtrees
+    # dans le formulaire selon les droits de l'utilisateur.
+    DESTINATIONS_ADMIN = ['a_la_une', 'mur_presse']
     DESTINATIONS = [
         ('', 'Espace contribution (par défaut)'),
+        ('a_la_une', 'À la une (admin)'),
+        ('mur_presse', 'Mur de la presse (admin)'),
         ('enquete', 'Enquêtes'),
         ('reportage', 'Reportages'),
         ('dossier', 'Dossiers'),
@@ -63,19 +71,22 @@ class Contribution(models.Model):
 
     # Ce que chaque profil a le droit de publier.
     TYPES_PAR_PROFIL = {
-        'lecteur': ['sujet'],
-        'etudiant': ['sujet', 'tribune'],
-        'journaliste': ['article', 'rapport', 'tribune', 'audio', 'video', 'sujet'],
-        'organe': ['article', 'rapport', 'tribune', 'audio', 'video', 'sujet'],
+        'lecteur': ['sujet', 'autre'],
+        'etudiant': ['sujet', 'tribune', 'autre'],
+        'journaliste': ['article', 'enquete', 'rapport', 'tribune', 'cours', 'audio', 'video', 'sujet', 'autre'],
+        'organe': ['article', 'enquete', 'rapport', 'tribune', 'cours', 'audio', 'video', 'sujet', 'autre'],
     }
 
     auteur = models.ForeignKey(User, on_delete=models.CASCADE, related_name='contributions')
     type = models.CharField(max_length=20, choices=TYPES, default='sujet')
+    type_autre = models.CharField('Type personnalise', max_length=60, blank=True,
+                                  help_text="Renseigne seulement quand type = 'autre'.")
     titre = models.CharField(max_length=240)
     categorie = models.CharField(max_length=60, blank=True)
     destination = models.CharField('Destination (rubrique)', max_length=20,
                                    choices=DESTINATIONS, blank=True, default='')
-    resume = models.TextField('Résumé', blank=True)
+    resume = models.CharField('Résumé', max_length=200, blank=True,
+                              help_text="200 caracteres maximum.")
     corps = models.TextField('Contenu', blank=True)
     image = models.ImageField('Image de la publication', upload_to='contributions/images/', blank=True, null=True)
     video_url = models.URLField('Vidéo YouTube (URL)', max_length=600, blank=True,
@@ -95,7 +106,36 @@ class Contribution(models.Model):
         ordering = ['-date']
 
     def __str__(self):
-        return '{} - {}'.format(self.get_type_display(), self.titre)
+        return '{} - {}'.format(self.type_affiche, self.titre)
+
+    def get_absolute_url(self):
+        from django.urls import reverse
+        return reverse('publication_detail', kwargs={'pk': self.pk})
+
+    @property
+    def visuel(self):
+        """URL de l'image (compatible template Article)."""
+        try:
+            return self.image.url if self.image else ''
+        except Exception:
+            return ''
+
+    @property
+    def chapo(self):
+        """Alias sur 'resume' pour compatibilite avec le template d'accueil (hero)."""
+        return self.resume or ''
+
+    @property
+    def date_publication(self):
+        """Alias sur 'date' pour compatibilite avec le template d'accueil (hero)."""
+        return self.date
+
+    @property
+    def type_affiche(self):
+        """Libelle du type a afficher : le type standard, ou 'type_autre' si 'autre'."""
+        if self.type == 'autre' and (self.type_autre or '').strip():
+            return self.type_autre.strip()
+        return self.get_type_display()
 
     @property
     def corps_html(self):
